@@ -19,9 +19,9 @@
 - [x] 1,000 random puzzles with dummy plays pass `check_puzzle.py`
 
 ## Phase 2: news
-- [ ] Fetch and cache one IST day, with published dates checked. Test: `tests/test_news.py`
-- [ ] Classify and dedupe. Done when dev days have 25 or more articles per topic, or thin days are reported
-- [ ] Day locks. Test: `tests/test_day_locks.py`
+- [x] Fetch and cache one IST day, with published dates checked against the URL and first-seen time (pages not opened yet). Test: `tests/test_news.py`
+- [x] Classify and dedupe. Done when dev days have 25 or more articles per topic, or thin days are reported
+- [x] Day locks. Test: `tests/test_day_locks.py`
 
 ## Phase 3: player
 - [ ] LLM client with cache, backoff and call budget. Test: `tests/test_llm.py`

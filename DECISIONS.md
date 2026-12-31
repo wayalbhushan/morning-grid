@@ -92,3 +92,41 @@ With one puzzle a day we would miss a real 13-point gain four times out of five.
 It refuses a retry with no new letter, a second go at a solved word, a guess after giving up, and a second play of the same puzzle. It will not hand over a record while words are untried. Guesses are tidied to capital letters, so "wicket " counts as WICKET.
 
 The strict validator runs the original checker, then replays every attempt through the referee. That catches eight kinds of mistake that `check_puzzle.py` accepts, such as a play that stops early. All 1,000 random puzzles passed both.
+
+## 8. Topic comes from the section in the URL
+
+**Choice:** read the section names in the link, such as `/sports/` or `/movies/`. Unknown or unwanted sections (city news, horoscopes, wrestling shows, videos, opinion) are dropped.
+
+**Alternatives:** the API's own categories, which are noisy, or asking an LLM about every article, which would use up scarce free quota.
+
+**Evidence:** I read 135 stories from 11 to 13 Dec, days the rules were not tuned on. One was in the wrong topic: The Game Awards, filed under technology. This was one reader's judgement.
+
+## 9. Keep the 40 most widely carried stories per topic
+
+**Choice:** merge articles about the same event, count how many outlets carried it, and keep the top 40 per topic. Ties are broken by a fixed hash, so the result never depends on input order.
+
+**Why:** stories that many outlets carried are the ones a real reader is most likely to have seen.
+
+**Counts on dev days**
+
+| Day | Articles read | Stories: sports / entertainment / current affairs | Kept |
+|---|---|---|---|
+| 10 Dec | 3,726 | 198 / 139 / 515 | 40 each |
+| 11 Dec | 3,673 | 187 / 146 / 457 | 40 each |
+| 12 Dec | 3,488 | 182 / 150 / 361 | 40 each |
+| 13 Dec | 3,498 | 147 / 141 / 344 | 40 each |
+
+**Known limits:**
+- We read up to 8 pages per category, spread over the day, so large categories are sampled and the outlet counts are minimums.
+- Merging is not perfect. Two stories about one match can both survive, so the creator must check for this when it picks words.
+- The filter for death and violence uses keywords in the headline and opening line. It drops some harmless stories and may miss some grim ones.
+
+**Cost:** 37 to 39 tokens a day. Four days used 152, so the other 16 need about 620 of the roughly 1,800 left. Raw replies are cached, so changing the cleaning rules costs nothing.
+
+## 10. Published dates
+
+An article is kept only if its published time falls on that day in India, it was first seen within 24 hours of that time, and any date in its URL agrees.
+
+**Evidence:** 555 articles had a date in the URL, all from one outlet. The API's date matched 523 of them. The other 32 were one day off, and those I looked at were published soon after midnight.
+
+**Not done yet:** opening the page itself to confirm the date. That will be done for the words used in a puzzle, after checking that publisher's terms.
