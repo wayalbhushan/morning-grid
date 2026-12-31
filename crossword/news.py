@@ -57,7 +57,7 @@ TITLE_TAIL = re.compile(
 def load_day(day, command, api=None, cache=ROOT / "cache", public=ROOT / "data" / "news"):
     """Return the day's stories with full text, fetching only what is not cached."""
     check_day(day, command)
-    stories = clean(fetch_raw(day, api or call_api, Path(cache) / "raw"), day)
+    stories = clean(_fetch_raw(day, api or call_api, Path(cache) / "raw"), day)
     index = [{k: v for k, v in story.items() if k != "body"} for story in stories]
     Path(public).mkdir(parents=True, exist_ok=True)
     (Path(public) / f"{day}.json").write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -66,7 +66,7 @@ def load_day(day, command, api=None, cache=ROOT / "cache", public=ROOT / "data" 
 
 # --- fetching ---------------------------------------------------------------
 
-def fetch_raw(day, api, folder):
+def _fetch_raw(day, api, folder):
     """Every raw article we need for one Indian day. The API filters by UTC date, so two searches per category."""
     with ThreadPoolExecutor(3) as pool:
         batches = pool.map(lambda category: _fetch_category(day, category, api, Path(folder) / day), CATEGORIES)
@@ -76,11 +76,11 @@ def fetch_raw(day, api, folder):
 def _fetch_category(day, category, api, folder):
     night_before = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
     # The last hours of the previous UTC date are the first hours of this Indian day.
-    articles = _page(night_before, category, 1, False, api, folder)["results"]
-    first = _page(day, category, 1, True, api, folder)
+    articles = _page(day, night_before, category, 1, False, api, folder)["results"]
+    first = _page(day, day, category, 1, True, api, folder)
     articles += first["results"]
     for number in _spread(first["pages"])[1:]:
-        articles += _page(day, category, number, True, api, folder)["results"]
+        articles += _page(day, day, category, number, True, api, folder)["results"]
     return articles
 
 
@@ -91,7 +91,7 @@ def _spread(pages):
     return [1 + round(i * (pages - 1) / (MAX_PAGES - 1)) for i in range(MAX_PAGES)]
 
 
-def _page(utc_date, category, number, oldest_first, api, folder):
+def _page(day, utc_date, category, number, oldest_first, api, folder):
     file = folder / f"{utc_date}_{category.split('/')[1]}_{number}.json"
     if file.exists():
         return json.loads(file.read_text(encoding="utf-8"))
@@ -99,7 +99,9 @@ def _page(utc_date, category, number, oldest_first, api, folder):
         "resultType": "articles", "articlesPage": number, "articlesCount": 100, "articlesSortBy": "date",
         "articlesSortByAsc": oldest_first, "lang": "eng", "categoryUri": category, "sourceUri": list(OUTLETS),
         "dateStart": utc_date, "dateEnd": utc_date, "isDuplicateFilter": "skipDuplicates", "articleBodyLen": -1})["articles"]
-    page = {"pages": found["pages"], "results": found["results"]}
+    # A UTC date covers parts of two Indian days. The other day may be locked, so it is dropped here.
+    mine = [a for a in found["results"] if ist_day(a.get("dateTimePub") or a["dateTime"]) == day]
+    page = {"pages": found["pages"], "results": mine}
     folder.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(page), encoding="utf-8")
     return page

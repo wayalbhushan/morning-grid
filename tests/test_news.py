@@ -104,20 +104,20 @@ class FakeApi:
 
 def test_fetch_reads_pages_spread_over_the_whole_day(tmp_path):
     api = FakeApi(pages=40)
-    news.fetch_raw(DAY, api, tmp_path)
+    news._fetch_raw(DAY, api, tmp_path)
     pages = [c["articlesPage"] for c in api.calls if c["categoryUri"] == "news/Sports" and c["dateStart"] == DAY]
     assert len(pages) == news.MAX_PAGES and pages[0] == 1 and pages[-1] == 40 and pages == sorted(set(pages))
 
 
 def test_fetching_again_uses_the_cache_and_no_tokens(tmp_path):
     api = FakeApi(pages=2)
-    first = news.fetch_raw(DAY, api, tmp_path)
+    first = news._fetch_raw(DAY, api, tmp_path)
     used = len(api.calls)
-    assert news.fetch_raw(DAY, api, tmp_path) == first and len(api.calls) == used
+    assert news._fetch_raw(DAY, api, tmp_path) == first and len(api.calls) == used
 
 
 def test_the_key_is_never_written_to_the_cache(tmp_path):
-    news.fetch_raw(DAY, FakeApi(pages=1), tmp_path)
+    news._fetch_raw(DAY, FakeApi(pages=1), tmp_path)
     assert all("apiKey" not in f.read_text() for f in tmp_path.rglob("*.json"))
 
 
@@ -169,3 +169,11 @@ def test_a_headline_that_starts_with_a_word_like_live_is_kept():
                                         ("/sport/story", True)])
 def test_a_date_in_the_url_must_agree_with_the_day(path, kept):
     assert bool(news.clean([raw(1, url="https://www.example.in" + path)], DAY)) is kept
+
+
+def test_articles_from_the_next_indian_day_are_never_saved(tmp_path):
+    """The API uses UTC dates, so a search for 13 Dec also returns early 14 Dec, which is locked."""
+    late = lambda body: {"articles": {"pages": 1, "results": [
+        raw("ok"), raw("late") | {"dateTimePub": DAY + "T19:30:00Z", "dateTime": DAY + "T19:30:00Z"}]}}
+    assert {a["uri"] for a in news._fetch_raw(DAY, late, tmp_path)} == {"ok"}
+    assert not any('"late"' in f.read_text() for f in tmp_path.rglob("*.json"))

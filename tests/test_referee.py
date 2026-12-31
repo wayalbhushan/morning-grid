@@ -136,3 +136,11 @@ def test_changing_the_view_cannot_change_the_game(referee):
     play = referee.start("sports_fan")
     play.view()["words"].clear()
     assert len(play.view()["words"]) == 8
+
+
+def test_the_view_is_exactly_the_empty_grid_and_the_clues(sample, referee):
+    """Compared whole, so an extra field, a visible letter or a telling order would fail."""
+    assert referee.start("sports_fan").view() == {
+        "shape": ["".join("#" if letter == "#" else "." for letter in row) for row in sample["grid"]],
+        "words": [{"id": w["id"], "direction": w["direction"], "row": w["row"], "col": w["col"], "length": len(w["answer"]),
+                   "clue": w["clue"], "pattern": "." * len(w["answer"])} for w in sample["words"]]}

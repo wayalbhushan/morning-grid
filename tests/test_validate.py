@@ -140,3 +140,10 @@ def test_a_thousand_random_puzzles_pass_both_checkers(batch, tmp_path):
     assert [e for p in puzzles for e in validate(p)] == []
     result = run_checker(puzzles, tmp_path)
     assert result.returncode == 0 and result.stdout.count("PASS") == 100
+
+
+def test_checking_a_clue_does_not_load_the_give_up_limits():
+    """The creator checks its clues, and it must never be able to see the referee."""
+    import subprocess, sys
+    code = "import sys, crossword.clues, crossword.grid; print([m for m in sys.modules if 'referee' in m or 'player' in m])"
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout.strip() == "[]"

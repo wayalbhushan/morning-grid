@@ -40,15 +40,15 @@ Bhushan ruled out paid keys on 31 Dec 2026. The first plan used Gemini paid and 
 
 | Job | Model | Free limit | Status |
 |---|---|---|---|
-| Player | a Nemotron model on NVIDIA's API | about 40 calls a minute, from user reports; NVIDIA does not publish it | needs the key |
+| Player | `nvidia/nemotron-3.5-super-vl-120b-a12b` on NVIDIA's API | about 40 calls a minute, from user reports; NVIDIA does not publish it | chosen and tested, see section 11 |
 | Creator | `openai/gpt-oss-120b` on Groq | 100 calls and 200K tokens a day, 8K tokens a minute | one test call worked |
 | Fact and fairness check | `qwen/qwen3.8-27b` on Groq | the same, counted separately | one test call worked |
 
-**Why this split:** the player makes the most calls (about 1,900), so it needs the service without a small daily cap. The three jobs still use three model families.
+**Why this split:** the player makes the most calls (about 1,700), so it needs the service without a small daily cap. The three jobs still use three model families.
 
 **Data rule:** NewsAPI.ai allows AI processing only if the provider does not keep the text for training.
 - Groq says it keeps no inference data by default, apart from up to 30 days for troubleshooting or abuse checks.
-- NVIDIA's trial terms (clause 2.3) say it will not store or use content after the session, apart from security logs, unless a model's own page says otherwise. Check that page before choosing. The same terms limit the trial to testing and evaluation, and restrict uploading personal information, so news about named people is a grey area.
+- NVIDIA's trial terms (clause 2.3) say it will not store or use content after the session, apart from security logs, unless a model's own page says otherwise. This model's page, read on 31 Dec 2026, points to the same terms. The same terms limit the trial to testing and evaluation, and restrict uploading personal information, so news about named people is a grey area.
 
 **Rejected:**
 - **Gemini free tier:** its terms let Google use submitted content to improve products, so it cannot be given article text. The key works for `gemini-3.1-flash-lite` and is confirmed as free tier.
@@ -130,3 +130,49 @@ An article is kept only if its published time falls on that day in India, it was
 **Evidence:** 555 articles had a date in the URL, all from one outlet. The API's date matched 523 of them. The other 32 were one day off, and those I looked at were published soon after midnight.
 
 **Not done yet:** opening the page itself to confirm the date. That will be done for the words used in a puzzle, after checking that publisher's terms.
+
+## 11. The player: open book, answers in four confidence words
+
+**Choice:** `nemotron-3.5-super-vl-120b-a12b`, thinking off, temperature 0. Each persona has the 40 full articles of its own topic open, plus the 20 most widely carried headlines of each other topic. It rates each guess as none, guess, likely or certain. "None" is played as a blank.
+
+**Rejected: playing from recall notes.** The brief suggested it, expecting open book to solve far too much. I tested both on 8 rough dev puzzles, with three personas and three plays each:
+
+| | Notes | Open book |
+|---|---|---|
+| Words solved of 8, average of each run | 5.4 to 6.0 | 5.8 to 5.9 |
+| Own-topic words solved, of those tried | 72% to 80% | 92% to 95% |
+| Other-topic words solved, of those tried | 70% to 73% | 65% to 66% |
+| Same score all three times | 8 of 24 | 11 of 24 |
+| Within 1 word all three times | 17 of 24 | 22 of 24 |
+
+With notes, a sports fan was barely better at sport than at anything else, so the personas were nearly the same reader. Open book did not solve more overall, was steadier, and matches the assignment's words, "reads full articles".
+
+**Cost of this choice:** no real person remembers their own topic this well. That must be said in the write-up.
+
+**Also tried:** about 30 notes per 10 articles instead of 12. I stopped after 17 plays. Own-topic words went from 73% to 77% on the same plays, and some replies were cut off.
+
+**Thinking mode:** off. With it on, replies came back empty or too late in most plays, so there is no fair comparison.
+
+**Confidence in words, not percentages:** asked for a number, the model sometimes rated every answer 0, including right ones. That happened in 13 of 245 replies and produced false scores of 0 and 1.
+
+**Noise to remember:** the same puzzle replayed moved in or out of the 5 to 6 band, or across it, in 7 of 24 cases. A small change between rounds can be the player, not the creator.
+
+**Evidence:** `data/player_tests.json`, made by `scripts/compare_player.py` and `scripts/player_report.py`. The dev puzzles were rough drafts, so these scores say nothing about the creator.
+
+## 12. What the Phase 3 audit changed
+
+A fresh agent was told to break the rules. It reported 12 points.
+
+**Fixed, each with a test:**
+- A cut-off or incomplete model reply was scored as "knew nothing". It is now asked again, and never saved.
+- The frozen hash missed `days.py` and the persona descriptions. Both are in it now.
+- Nothing forced a counted puzzle to be played once by the frozen player. `game.play_counted` now does: it checks the hash, logs each play, and returns the first result if asked again.
+- The leak tests were too loose. They now compare the whole view and the whole prompt.
+- Importing the validator also loaded the give-up limits. The clue check moved to `clues.py`, which the creator can import safely.
+- Two plays asking the same question at once could get different answers. The second now waits for the first.
+- A UTC date covers two Indian days, so articles from 14 Dec, a locked day, were saved with 13 Dec. They are now dropped before saving.
+
+**Accepted as limits:**
+- Call counts are safe for one run at a time, not two at once. Groq's own token limit is handled by waiting when it says so.
+- NVIDIA could change the model behind the same name. Each reply now stores the name it reports, but the hash cannot detect a change on their side.
+- Final days are not pinned by a test until the submission date is known.

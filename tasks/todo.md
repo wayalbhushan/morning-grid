@@ -9,7 +9,7 @@
 - [x] One real call to each Groq model
 - [x] One real call to the creator model (Gemini 3.1 Flash-Lite; 3.8 Flash was unavailable)
 - [x] Switch to a plan that uses free keys only
-- [ ] One real call to a Nemotron model (needs the key)
+- [x] One real call to a Nemotron model
 - [x] **GATE 1: approved 31 Dec 2026**
 
 ## Phase 1: grid and referee, no LLM
@@ -24,13 +24,13 @@
 - [x] Day locks. Test: `tests/test_day_locks.py`
 
 ## Phase 3: player
-- [ ] LLM client with cache, backoff and call budget. Test: `tests/test_llm.py`
-- [ ] Player with the stripped view. Test: `tests/test_player_view.py`
-- [ ] Compare notes with open book, and measure replay variation, on dev days
-- [ ] Freeze and hash. Run the auditor
+- [x] LLM client with cache, backoff and call budget. Test: `tests/test_llm.py`
+- [x] Player with the stripped view. Test: `tests/test_player.py`
+- [x] Compare notes with open book, and measure replay variation, on dev days
+- [x] Freeze and hash. Run the auditor
 
 ## Phase 4: creator
-- [ ] Candidates with evidence quotes. Done when every quote is found in its article
+- [ ] Candidates with evidence quotes. Done when every quote is found in its article, and the clue is about that same story
 - [ ] Clues at three levels, then the fact and fairness check
 - [ ] Grid choice by simulated plays and quality
 - [ ] **GATE 2: Bhushan plays 2 puzzles**

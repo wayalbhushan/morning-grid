@@ -1,0 +1,25 @@
+{
+ "hash": "e62f9752a2507d05e89a6913d785d553142ba1771b5243d28b6710150434c1f8",
+ "reader": {
+  "service": "nvidia",
+  "name": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "temperature": 0.0,
+  "max_tokens": 4000,
+  "reasoning_effort": null,
+  "thinking": false
+ },
+ "solver": {
+  "service": "nvidia",
+  "name": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "temperature": 0.0,
+  "max_tokens": 8000,
+  "reasoning_effort": null,
+  "thinking": false
+ },
+ "settings": {
+  "mode": "open_book",
+  "articles_per_call": 10,
+  "notes_per_call": 12,
+  "headlines_remembered": 20
+ }
+}

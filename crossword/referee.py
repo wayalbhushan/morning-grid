@@ -5,7 +5,7 @@ The creator must never import this module, because the give-up limits live here.
 """
 import re
 
-from crossword.grid import STEP
+STEP = {"across": (0, 1), "down": (1, 0)}  # own copy: this file is frozen, grid.py is not
 
 MISS_LIMIT = {"sports_fan": 3, "entertainment_fan": 4, "current_affairs_fan": 6}
 PERSONAS = tuple(MISS_LIMIT)

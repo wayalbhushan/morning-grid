@@ -14,11 +14,13 @@ news (one IST day) -> creator -> puzzle -> referee <-> player (stripped view onl
 | Module | Job | Must not touch |
 |---|---|---|
 | `news.py` | fetch, clean, classify, dedupe, cache, enforce day locks | |
-| `llm.py` | one client: cache by content hash, backoff, call and token counts | |
+| `llm.py` | one client: cache by content hash, backoff, call counts | |
 | `grid.py` | place words, number them, write the puzzle JSON | |
 | `referee.py` | hold answers, say right or wrong, apply give-up limits | |
 | `validate.py` | stricter checks than `check_puzzle.py` | |
-| `player.py` | notes, guesses, confidence | answers, topics, sources, creator |
+| `clues.py` | clue checks the creator may use | referee |
+| `game.py` | run plays, log counted ones, guard the frozen player | |
+| `player.py` | what a persona knows, guesses, confidence | answers, topics, sources, creator |
 | `creator.py` | candidates, clues, checks, choice of grid | player, give-up limits |
 | `learn.py` | solve model, patience estimate, playbook, state file | player, give-up limits |
 | `cli.py` | `learn`, `validate`, `final`, `demo`, `explain` | |
@@ -42,11 +44,11 @@ Rule 7's intent, and whether notes leak too much news, need a person or the audi
 
 ## Budget: free keys only
 
-These are estimates. Phase 3 will replace them with measured numbers.
+The player row uses averages measured on dev days: about 6 calls a play and 42,000 tokens in for each call. The rest are estimates.
 
 | Job | Service | Calls | Tokens | Time on the free limit |
 |---|---|---|---|---|
-| Player | NVIDIA | about 1,900 | about 9.6M | about an hour of calls at 40 a minute, plus thinking time |
+| Player | NVIDIA | about 1,700 for about 280 plays | about 70M, almost all of it reading | a few hours |
 | Creator | Groq, gpt-oss-120b | about 250 | about 0.8M | 4 to 5 days |
 | Checker | Groq, Qwen | about 150 | about 0.6M | about 3 days, alongside the creator |
 | News | NewsAPI.ai | about 500 searches | | free tokens |
@@ -66,5 +68,6 @@ These are estimates. Phase 3 will replace them with measured numbers.
 ## Assignment and brief compared
 
 I found no direct conflict. Two points to know:
-- The assignment says each persona "reads full articles". Our player reads them, then plays from notes. The one-pager should say so.
+- The assignment says each persona "reads full articles". Ours has its 40 articles open while it plays, which a real person would not. The one-pager should say so.
+- The assignment says "headlines only" for other topics. Our player sees the 20 most widely carried headlines of the 40 in each other topic, as nobody reads them all.
 - The assignment does not mention retrying a word. The brief allows it, and the checker accepts it.

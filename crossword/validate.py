@@ -9,6 +9,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlparse
 
+from crossword.clues import clue_reveals_answer
 from crossword.referee import Referee, RuleBroken
 
 CHECKER = Path(__file__).resolve().parent.parent / "check_puzzle.py"
@@ -21,11 +22,6 @@ def validate(puzzle):
         return errors or _word_problems(puzzle) + _play_problems(puzzle)
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         return [f"bad format: {type(error).__name__}: {error}"]
-
-
-def clue_reveals_answer(clue, answer):
-    """True if the answer is spelled out in the clue once spaces and punctuation go."""
-    return answer.lower() in re.sub(r"[^a-z]", "", clue.lower())
 
 
 @cache
