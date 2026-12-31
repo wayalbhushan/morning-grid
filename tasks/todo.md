@@ -5,8 +5,9 @@
 - [x] Check terms, robots.txt and access for news sources
 - [x] Check current model names, limits, prices and data policies
 - [x] Propose the day split, cost and design changes
-- [ ] Count NewsAPI.ai articles per topic for 10 Dec, with 5 headlines each (needs a key)
-- [ ] Make one real call to each model (needs keys)
+- [x] Count NewsAPI.ai articles per topic for 10 Dec, with sample headlines
+- [x] One real call to each Groq model
+- [ ] One real call to the creator model (the Gemini key is invalid)
 - [ ] **GATE 1: Bhushan says yes**
 
 ## Phase 1: grid and referee, no LLM

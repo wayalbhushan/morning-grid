@@ -6,7 +6,17 @@ Checked on 31 Dec 2026 unless a line says otherwise. "Proposed" means Bhushan ha
 
 **Why:** it is the only source I found that supplies full article text, reaches back 30 days, and whose terms allow processing with AI systems. The condition is that the AI provider must not keep the text to train its models. The free plan is 2,000 one-time tokens. The plans page describes one token as a search of the last 30 days; a third-party review puts that at up to 100 articles.
 
-**Not yet tested:** it needs a key, so real counts per topic for 10 Dec are still missing.
+**Tested on 10 Dec (IST)** with `scripts/probe.py`, 20 Indian publishers, and only articles of 800 or more characters:
+
+| API category | Articles |
+|---|---|
+| Sports | 311 |
+| Entertainment | 285 |
+| Business | 213 |
+| Politics | 100 |
+| Technology | 313 |
+
+These counts come before our own cleaning, and an article can sit in more than one category. The categories are noisy: a murder trial appeared under entertainment, and wrestling shows fill much of sport. Phase 2 needs its own topic check. I read at most 400 articles per category, so the true counts may be higher. That run cost 20 tokens and an earlier test cost about 5, so 20 news days should fit in 2,000 tokens.
 
 **Open risk:** the terms say free access is for evaluation and private prototypes, and not for a project with "commercial or institutional value". An internship assignment is a grey area. They also say that publisher copyright stays our responsibility.
 
@@ -21,11 +31,12 @@ Checked on 31 Dec 2026 unless a line says otherwise. "Proposed" means Bhushan ha
 | GNews, NewsData.io | Full text needs a paid plan. |
 | World News API | Terms limit caching to one hour, and only with permission. We need a lasting cache for replay. |
 
-One honest note: before reading Indian Express's robots.txt I had already fetched its 10 Dec sitemap and one section page. I stopped after reading the file. The URL counts below come from that sitemap, and nothing from the site goes into the project.
+One honest note: before reading Indian Express's robots.txt I had already fetched its 10 Dec sitemap and one section page. I stopped after reading the file. Nothing from the site goes into the project.
 
-**Supply looks sufficient.** That one paper listed 41 entertainment, 21 sports, 28 India, 11 business and 7 technology URLs for 10 Dec. A source covering many publishers should pass 25 per topic. This is an inference until the real counts are in.
 
-## 2. Models (proposed; no real call made yet, because there are no keys)
+## 2. Models (proposed)
+
+**Real calls made:** `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` both answered in under a second. Gemini is untested: the value in `GEMINI_API_KEY` was rejected and has an Anthropic prefix.
 
 | Job | Model | Paid price per 1M tokens (in / out) |
 |---|---|---|
@@ -37,7 +48,7 @@ One honest note: before reading Indian Express's robots.txt I had already fetche
 
 **Why not the free tiers:**
 - Gemini's unpaid terms let Google use submitted content to improve its products. That breaks NewsAPI.ai's condition. The paid tier does not do this.
-- Groq's rate-limit page lists 10 requests a minute, 100 requests a day and 8K tokens a minute for each of these models. The player needs about 1,900 calls, or 19 days at that rate. The page does not clearly label which plan the table is for, so check the account's own limits page.
+- Groq's rate-limit page lists 10 requests a minute, 100 requests a day and 8K tokens a minute for each of these models. The player needs about 1,900 calls, or 19 days at that rate. Response headers from our key confirm the 100 requests a day and 8K tokens a minute.
 
 Groq says it does not keep inference data by default, apart from up to 30 days for troubleshooting or abuse checks. Zero data retention can be switched on in its settings.
 
