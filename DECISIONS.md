@@ -36,7 +36,7 @@ One honest note: before reading Indian Express's robots.txt I had already fetche
 
 ## 2. Models (proposed)
 
-**Real calls made:** `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` both answered in under a second. Gemini is untested: the value in `GEMINI_API_KEY` was rejected and has an Anthropic prefix.
+**Real calls made:** `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` both answered in under a second. With a new key, `gemini-3.1-flash-lite` answered in 1.1 seconds. `gemini-3.8-flash` returned 503 (busy) once and timed out once. The Gemini key is on the free tier: `gemini-4-neon`, which has no free tier, returned a free-tier quota error. So no article text may go to Gemini until billing is on.
 
 | Job | Model | Paid price per 1M tokens (in / out) |
 |---|---|---|

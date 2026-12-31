@@ -7,7 +7,8 @@
 - [x] Propose the day split, cost and design changes
 - [x] Count NewsAPI.ai articles per topic for 10 Dec, with sample headlines
 - [x] One real call to each Groq model
-- [ ] One real call to the creator model (the Gemini key is invalid)
+- [x] One real call to the creator model (Gemini 3.1 Flash-Lite; 3.8 Flash was unavailable)
+- [ ] Paid tier on for Gemini and Groq
 - [ ] **GATE 1: Bhushan says yes**
 
 ## Phase 1: grid and referee, no LLM
