@@ -1,5 +1,5 @@
 {
-  "status": "proposed, locked after Gate 1",
+  "status": "dev, validation and learning days locked at Gate 1; final days wait for the submission date",
   "timezone": "Asia/Kolkata",
   "dev": ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
   "validation": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"],

@@ -1,0 +1,14 @@
+[project]
+name = "crossword"
+version = "0.1.0"
+description = "A news crossword creator that learns from how a player plays"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "pytest-xdist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-n 4"

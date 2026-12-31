@@ -40,18 +40,16 @@ news (one IST day) -> creator -> puzzle -> referee <-> player (stripped view onl
 
 Rule 7's intent, and whether notes leak too much news, need a person or the auditor to judge.
 
-## Cost estimate
+## Budget: free keys only
 
-Assumptions: 75 articles a day at about 700 tokens each, 20 news days, about 103 puzzles (dev and rehearsal 11, learning 5, validation 64, replays 20, final 3), and 6 calls per play. I will replace these with measured numbers after Phase 3.
+These are estimates. Phase 3 will replace them with measured numbers.
 
-| Job | Calls | Tokens in / out | Paid cost |
-|---|---|---|---|
-| Player, gpt-oss-120b | about 1,900 | 7.6M / 2.1M | about $4 |
-| Creator, Gemini 3.1 Flash-Lite | about 190 | 1.3M / 0.4M | about $1 (about $5 on 3.8 Flash) |
-| Checker, Qwen 3.8 27B | about 150 | 0.45M / 0.3M | about $1.60 |
-| NewsAPI.ai | about 150 searches | | free tokens |
-
-Total: about $7 to $11. Suggested hard cap: $20 across both model services.
+| Job | Service | Calls | Tokens | Time on the free limit |
+|---|---|---|---|---|
+| Player | NVIDIA | about 1,900 | about 9.6M | about an hour of calls at 40 a minute, plus thinking time |
+| Creator | Groq, gpt-oss-120b | about 250 | about 0.8M | 4 to 5 days |
+| Checker | Groq, Qwen | about 150 | about 0.6M | about 3 days, alongside the creator |
+| News | NewsAPI.ai | about 500 searches | | free tokens |
 
 ## Risks
 
@@ -59,10 +57,11 @@ Total: about $7 to $11. Suggested hard cap: $20 across both model services.
 |---|---|---|
 | News source not agreed or key late | Blocks Phase 2 onward | Phase 1 needs no news or models, so it can start first |
 | Free NewsAPI.ai access reaches back only 30 days | 10 Dec drops out around 9 Jan | Fetch dev days as soon as the key works |
+| Free Groq quota takes 4 to 5 days in total | May not fit the deadline | Cache every reply, work on dev days early, cut article length |
 | 15 plays in learning is little data | Weak or noisy gain | Neutral priors, variety in early rounds, honest ranges |
 | Phase 6 misses a real gain | Unclear result | Two puzzles a day, and also report average distance from the band |
 | Player solves too much from general knowledge | Clues stop mattering | Compare notes with open book on dev days before freezing |
-| Final day 2 Jan is only complete at midnight IST | Earliest submission is 3 Jan | Confirm the date before the final run |
+| Final day 2 Jan is only complete at midnight IST | Earliest submission is 3 Jan with these final days | Confirm the date before the final run |
 
 ## Assignment and brief compared
 
